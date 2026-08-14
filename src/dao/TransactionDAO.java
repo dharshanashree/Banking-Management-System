@@ -20,6 +20,11 @@ public class TransactionDAO {
             conn = DBConnection.getConnection();
             conn.setAutoCommit(false);
 
+            if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+                conn.rollback();
+                return false; // invalid amount
+            }
+
             Account acc = accountDAO.getAccountByNumber(accountNumber);
             if (acc == null) {
                 conn.rollback();
@@ -50,6 +55,11 @@ public class TransactionDAO {
             conn = DBConnection.getConnection();
             conn.setAutoCommit(false);
 
+            if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+                conn.rollback();
+                return false; // invalid amount
+            }
+
             Account acc = accountDAO.getAccountByNumber(accountNumber);
             if (acc == null || acc.getBalance().compareTo(amount) < 0) {
                 conn.rollback();
@@ -79,6 +89,11 @@ public class TransactionDAO {
         try {
             conn = DBConnection.getConnection();
             conn.setAutoCommit(false);
+
+            if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+                conn.rollback();
+                return false; // invalid amount
+            }
 
             Account fromAcc = accountDAO.getAccountByNumber(fromAccNumber);
             Account toAcc = accountDAO.getAccountByNumber(toAccNumber);
