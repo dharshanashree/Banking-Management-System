@@ -1,0 +1,182 @@
+<html>
+<head>
+<title>TransactionDAO.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+TransactionDAO.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">dao</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">db</span><span class="s2">.</span><span class="s1">DBConnection</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">model</span><span class="s2">.</span><span class="s1">Account</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">model</span><span class="s2">.</span><span class="s1">Transaction</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">math</span><span class="s2">.</span><span class="s1">BigDecimal</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">ArrayList</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">;</span>
+
+<span class="s0">public class </span><span class="s1">TransactionDAO </span><span class="s2">{</span>
+
+    <span class="s0">private </span><span class="s1">AccountDAO accountDAO </span><span class="s2">= </span><span class="s0">new </span><span class="s1">AccountDAO</span><span class="s2">();</span>
+
+    <span class="s3">// DEPOSIT</span>
+    <span class="s0">public boolean </span><span class="s1">deposit</span><span class="s2">(</span><span class="s1">String accountNumber</span><span class="s2">, </span><span class="s1">BigDecimal amount</span><span class="s2">) {</span>
+        <span class="s1">Connection conn </span><span class="s2">= </span><span class="s0">null</span><span class="s2">;</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">conn </span><span class="s2">= </span><span class="s1">DBConnection</span><span class="s2">.</span><span class="s1">getConnection</span><span class="s2">();</span>
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">false</span><span class="s2">);</span>
+
+            <span class="s1">Account acc </span><span class="s2">= </span><span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">getAccountByNumber</span><span class="s2">(</span><span class="s1">accountNumber</span><span class="s2">);</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">acc </span><span class="s2">== </span><span class="s0">null</span><span class="s2">) {</span>
+                <span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">();</span>
+                <span class="s0">return false</span><span class="s2">;</span>
+            <span class="s2">}</span>
+
+            <span class="s1">BigDecimal newBalance </span><span class="s2">= </span><span class="s1">acc</span><span class="s2">.</span><span class="s1">getBalance</span><span class="s2">().</span><span class="s1">add</span><span class="s2">(</span><span class="s1">amount</span><span class="s2">);</span>
+            <span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">updateBalance</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">acc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s1">newBalance</span><span class="s2">);</span>
+
+            <span class="s1">insertTransaction</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">acc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s4">&quot;DEPOSIT&quot;</span><span class="s2">, </span><span class="s1">amount</span><span class="s2">, </span><span class="s1">newBalance</span><span class="s2">, </span><span class="s4">&quot;Cash deposit&quot;</span><span class="s2">);</span>
+
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">commit</span><span class="s2">();</span>
+            <span class="s0">return true</span><span class="s2">;</span>
+
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s0">try </span><span class="s2">{ </span><span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">(); } </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException ex</span><span class="s2">) { </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">(); }</span>
+            <span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s0">return false</span><span class="s2">;</span>
+        <span class="s2">} </span><span class="s0">finally </span><span class="s2">{</span>
+            <span class="s0">try </span><span class="s2">{ </span><span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) { </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">true</span><span class="s2">); </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">close</span><span class="s2">(); } } </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) { </span><span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">(); }</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// WITHDRAW</span>
+    <span class="s0">public boolean </span><span class="s1">withdraw</span><span class="s2">(</span><span class="s1">String accountNumber</span><span class="s2">, </span><span class="s1">BigDecimal amount</span><span class="s2">) {</span>
+        <span class="s1">Connection conn </span><span class="s2">= </span><span class="s0">null</span><span class="s2">;</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">conn </span><span class="s2">= </span><span class="s1">DBConnection</span><span class="s2">.</span><span class="s1">getConnection</span><span class="s2">();</span>
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">false</span><span class="s2">);</span>
+
+            <span class="s1">Account acc </span><span class="s2">= </span><span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">getAccountByNumber</span><span class="s2">(</span><span class="s1">accountNumber</span><span class="s2">);</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">acc </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| </span><span class="s1">acc</span><span class="s2">.</span><span class="s1">getBalance</span><span class="s2">().</span><span class="s1">compareTo</span><span class="s2">(</span><span class="s1">amount</span><span class="s2">) &lt; </span><span class="s5">0</span><span class="s2">) {</span>
+                <span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">();</span>
+                <span class="s0">return false</span><span class="s2">; </span><span class="s3">// account not found OR insufficient balance</span>
+            <span class="s2">}</span>
+
+            <span class="s1">BigDecimal newBalance </span><span class="s2">= </span><span class="s1">acc</span><span class="s2">.</span><span class="s1">getBalance</span><span class="s2">().</span><span class="s1">subtract</span><span class="s2">(</span><span class="s1">amount</span><span class="s2">);</span>
+            <span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">updateBalance</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">acc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s1">newBalance</span><span class="s2">);</span>
+
+            <span class="s1">insertTransaction</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">acc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s4">&quot;WITHDRAW&quot;</span><span class="s2">, </span><span class="s1">amount</span><span class="s2">, </span><span class="s1">newBalance</span><span class="s2">, </span><span class="s4">&quot;Cash withdrawal&quot;</span><span class="s2">);</span>
+
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">commit</span><span class="s2">();</span>
+            <span class="s0">return true</span><span class="s2">;</span>
+
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s0">try </span><span class="s2">{ </span><span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">(); } </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException ex</span><span class="s2">) { </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">(); }</span>
+            <span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s0">return false</span><span class="s2">;</span>
+        <span class="s2">} </span><span class="s0">finally </span><span class="s2">{</span>
+            <span class="s0">try </span><span class="s2">{ </span><span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) { </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">true</span><span class="s2">); </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">close</span><span class="s2">(); } } </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) { </span><span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">(); }</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// TRANSFER - the important one, shows real transaction handling</span>
+    <span class="s0">public boolean </span><span class="s1">transfer</span><span class="s2">(</span><span class="s1">String fromAccNumber</span><span class="s2">, </span><span class="s1">String toAccNumber</span><span class="s2">, </span><span class="s1">BigDecimal amount</span><span class="s2">) {</span>
+        <span class="s1">Connection conn </span><span class="s2">= </span><span class="s0">null</span><span class="s2">;</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">conn </span><span class="s2">= </span><span class="s1">DBConnection</span><span class="s2">.</span><span class="s1">getConnection</span><span class="s2">();</span>
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">false</span><span class="s2">);</span>
+
+            <span class="s1">Account fromAcc </span><span class="s2">= </span><span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">getAccountByNumber</span><span class="s2">(</span><span class="s1">fromAccNumber</span><span class="s2">);</span>
+            <span class="s1">Account toAcc </span><span class="s2">= </span><span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">getAccountByNumber</span><span class="s2">(</span><span class="s1">toAccNumber</span><span class="s2">);</span>
+
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">fromAcc </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| </span><span class="s1">toAcc </span><span class="s2">== </span><span class="s0">null</span><span class="s2">) {</span>
+                <span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">();</span>
+                <span class="s0">return false</span><span class="s2">;</span>
+            <span class="s2">}</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">fromAcc</span><span class="s2">.</span><span class="s1">getBalance</span><span class="s2">().</span><span class="s1">compareTo</span><span class="s2">(</span><span class="s1">amount</span><span class="s2">) &lt; </span><span class="s5">0</span><span class="s2">) {</span>
+                <span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">();</span>
+                <span class="s0">return false</span><span class="s2">; </span><span class="s3">// insufficient balance</span>
+            <span class="s2">}</span>
+
+            <span class="s3">// debit sender</span>
+            <span class="s1">BigDecimal newFromBalance </span><span class="s2">= </span><span class="s1">fromAcc</span><span class="s2">.</span><span class="s1">getBalance</span><span class="s2">().</span><span class="s1">subtract</span><span class="s2">(</span><span class="s1">amount</span><span class="s2">);</span>
+            <span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">updateBalance</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">fromAcc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s1">newFromBalance</span><span class="s2">);</span>
+            <span class="s1">insertTransaction</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">fromAcc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s4">&quot;TRANSFER_OUT&quot;</span><span class="s2">, </span><span class="s1">amount</span><span class="s2">, </span><span class="s1">newFromBalance</span><span class="s2">,</span>
+                    <span class="s4">&quot;Transfer to &quot; </span><span class="s2">+ </span><span class="s1">toAccNumber</span><span class="s2">);</span>
+
+            <span class="s3">// credit receiver</span>
+            <span class="s1">BigDecimal newToBalance </span><span class="s2">= </span><span class="s1">toAcc</span><span class="s2">.</span><span class="s1">getBalance</span><span class="s2">().</span><span class="s1">add</span><span class="s2">(</span><span class="s1">amount</span><span class="s2">);</span>
+            <span class="s1">accountDAO</span><span class="s2">.</span><span class="s1">updateBalance</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">toAcc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s1">newToBalance</span><span class="s2">);</span>
+            <span class="s1">insertTransaction</span><span class="s2">(</span><span class="s1">conn</span><span class="s2">, </span><span class="s1">toAcc</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(), </span><span class="s4">&quot;TRANSFER_IN&quot;</span><span class="s2">, </span><span class="s1">amount</span><span class="s2">, </span><span class="s1">newToBalance</span><span class="s2">,</span>
+                    <span class="s4">&quot;Transfer from &quot; </span><span class="s2">+ </span><span class="s1">fromAccNumber</span><span class="s2">);</span>
+
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">commit</span><span class="s2">(); </span><span class="s3">// both updates succeed together, or neither does</span>
+            <span class="s0">return true</span><span class="s2">;</span>
+
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s0">try </span><span class="s2">{ </span><span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">(); } </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException ex</span><span class="s2">) { </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">(); }</span>
+            <span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s0">return false</span><span class="s2">;</span>
+        <span class="s2">} </span><span class="s0">finally </span><span class="s2">{</span>
+            <span class="s0">try </span><span class="s2">{ </span><span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) { </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">true</span><span class="s2">); </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">close</span><span class="s2">(); } } </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) { </span><span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">(); }</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// helper - insert transaction row (used inside same connection/transaction)</span>
+    <span class="s0">private void </span><span class="s1">insertTransaction</span><span class="s2">(</span><span class="s1">Connection conn</span><span class="s2">, </span><span class="s0">int </span><span class="s1">accountId</span><span class="s2">, </span><span class="s1">String type</span><span class="s2">, </span><span class="s1">BigDecimal amount</span><span class="s2">,</span>
+                                   <span class="s1">BigDecimal balanceAfter</span><span class="s2">, </span><span class="s1">String remarks</span><span class="s2">) </span><span class="s0">throws </span><span class="s1">SQLException </span><span class="s2">{</span>
+        <span class="s1">String sql </span><span class="s2">= </span><span class="s4">&quot;INSERT INTO transactions (account_id, transaction_type, amount, balance_after, remarks) VALUES (?, ?, ?, ?, ?)&quot;</span><span class="s2">;</span>
+        <span class="s0">try </span><span class="s2">(</span><span class="s1">PreparedStatement ps </span><span class="s2">= </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">prepareStatement</span><span class="s2">(</span><span class="s1">sql</span><span class="s2">)) {</span>
+            <span class="s1">ps</span><span class="s2">.</span><span class="s1">setInt</span><span class="s2">(</span><span class="s5">1</span><span class="s2">, </span><span class="s1">accountId</span><span class="s2">);</span>
+            <span class="s1">ps</span><span class="s2">.</span><span class="s1">setString</span><span class="s2">(</span><span class="s5">2</span><span class="s2">, </span><span class="s1">type</span><span class="s2">);</span>
+            <span class="s1">ps</span><span class="s2">.</span><span class="s1">setBigDecimal</span><span class="s2">(</span><span class="s5">3</span><span class="s2">, </span><span class="s1">amount</span><span class="s2">);</span>
+            <span class="s1">ps</span><span class="s2">.</span><span class="s1">setBigDecimal</span><span class="s2">(</span><span class="s5">4</span><span class="s2">, </span><span class="s1">balanceAfter</span><span class="s2">);</span>
+            <span class="s1">ps</span><span class="s2">.</span><span class="s1">setString</span><span class="s2">(</span><span class="s5">5</span><span class="s2">, </span><span class="s1">remarks</span><span class="s2">);</span>
+            <span class="s1">ps</span><span class="s2">.</span><span class="s1">executeUpdate</span><span class="s2">();</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// READ - get transaction history for an account</span>
+    <span class="s0">public </span><span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Transaction</span><span class="s2">&gt; </span><span class="s1">getTransactionHistory</span><span class="s2">(</span><span class="s0">int </span><span class="s1">accountId</span><span class="s2">) {</span>
+        <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Transaction</span><span class="s2">&gt; </span><span class="s1">list </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ArrayList</span><span class="s2">&lt;&gt;();</span>
+        <span class="s1">String sql </span><span class="s2">= </span><span class="s4">&quot;SELECT * FROM transactions WHERE account_id = ? ORDER BY transaction_date DESC&quot;</span><span class="s2">;</span>
+
+        <span class="s0">try </span><span class="s2">(</span><span class="s1">Connection conn </span><span class="s2">= </span><span class="s1">DBConnection</span><span class="s2">.</span><span class="s1">getConnection</span><span class="s2">();</span>
+             <span class="s1">PreparedStatement ps </span><span class="s2">= </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">prepareStatement</span><span class="s2">(</span><span class="s1">sql</span><span class="s2">)) {</span>
+
+            <span class="s1">ps</span><span class="s2">.</span><span class="s1">setInt</span><span class="s2">(</span><span class="s5">1</span><span class="s2">, </span><span class="s1">accountId</span><span class="s2">);</span>
+            <span class="s1">ResultSet rs </span><span class="s2">= </span><span class="s1">ps</span><span class="s2">.</span><span class="s1">executeQuery</span><span class="s2">();</span>
+
+            <span class="s0">while </span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">next</span><span class="s2">()) {</span>
+                <span class="s1">Transaction t </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Transaction</span><span class="s2">();</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setTransactionId</span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getInt</span><span class="s2">(</span><span class="s4">&quot;transaction_id&quot;</span><span class="s2">));</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setAccountId</span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getInt</span><span class="s2">(</span><span class="s4">&quot;account_id&quot;</span><span class="s2">));</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setTransactionType</span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s4">&quot;transaction_type&quot;</span><span class="s2">));</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setAmount</span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getBigDecimal</span><span class="s2">(</span><span class="s4">&quot;amount&quot;</span><span class="s2">));</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setBalanceAfter</span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getBigDecimal</span><span class="s2">(</span><span class="s4">&quot;balance_after&quot;</span><span class="s2">));</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setTransactionDate</span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getTimestamp</span><span class="s2">(</span><span class="s4">&quot;transaction_date&quot;</span><span class="s2">));</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setRemarks</span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s4">&quot;remarks&quot;</span><span class="s2">));</span>
+                <span class="s1">list</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">t</span><span class="s2">);</span>
+            <span class="s2">}</span>
+
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+        <span class="s2">}</span>
+        <span class="s0">return </span><span class="s1">list</span><span class="s2">;</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>

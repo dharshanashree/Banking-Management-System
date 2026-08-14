@@ -1,0 +1,137 @@
+<html>
+<head>
+<title>StatementFrame.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #6aab73;}
+.s4 { color: #2aacb8;}
+.s5 { color: #7a7e85;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+StatementFrame.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">ui</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">dao</span><span class="s2">.</span><span class="s1">TransactionDAO</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">model</span><span class="s2">.</span><span class="s1">Transaction</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.</span><span class="s1">table</span><span class="s2">.</span><span class="s1">DefaultTableModel</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">;</span>
+
+<span class="s0">public class </span><span class="s1">StatementFrame </span><span class="s0">extends </span><span class="s1">JFrame </span><span class="s2">{</span>
+
+    <span class="s0">private </span><span class="s1">JTextField accountIdField</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">JTable table</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">DefaultTableModel tableModel</span><span class="s2">;</span>
+
+    <span class="s0">private </span><span class="s1">TransactionDAO transactionDAO </span><span class="s2">= </span><span class="s0">new </span><span class="s1">TransactionDAO</span><span class="s2">();</span>
+
+    <span class="s0">public </span><span class="s1">StatementFrame</span><span class="s2">() {</span>
+
+        <span class="s1">setTitle</span><span class="s2">(</span><span class="s3">&quot;Account Statement&quot;</span><span class="s2">);</span>
+        <span class="s1">setSize</span><span class="s2">(</span><span class="s4">900</span><span class="s2">, </span><span class="s4">500</span><span class="s2">);</span>
+        <span class="s1">setLocationRelativeTo</span><span class="s2">(</span><span class="s0">null</span><span class="s2">);</span>
+        <span class="s1">setDefaultCloseOperation</span><span class="s2">(</span><span class="s1">JFrame</span><span class="s2">.</span><span class="s1">DISPOSE_ON_CLOSE</span><span class="s2">);</span>
+        <span class="s1">setLayout</span><span class="s2">(</span><span class="s0">new </span><span class="s1">BorderLayout</span><span class="s2">(</span><span class="s4">10</span><span class="s2">, </span><span class="s4">10</span><span class="s2">));</span>
+
+        <span class="s5">// ===================== TOP PANEL =====================</span>
+        <span class="s1">JPanel topPanel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">FlowLayout</span><span class="s2">());</span>
+
+        <span class="s1">topPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s3">&quot;Account ID:&quot;</span><span class="s2">));</span>
+
+        <span class="s1">accountIdField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(</span><span class="s4">10</span><span class="s2">);</span>
+        <span class="s1">topPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">accountIdField</span><span class="s2">);</span>
+
+        <span class="s1">JButton viewBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s3">&quot;View Statement&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton clearBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s3">&quot;Clear&quot;</span><span class="s2">);</span>
+
+        <span class="s1">topPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">viewBtn</span><span class="s2">);</span>
+        <span class="s1">topPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">clearBtn</span><span class="s2">);</span>
+
+        <span class="s1">add</span><span class="s2">(</span><span class="s1">topPanel</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">NORTH</span><span class="s2">);</span>
+
+        <span class="s5">// ===================== TABLE =====================</span>
+        <span class="s1">tableModel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">DefaultTableModel</span><span class="s2">(</span>
+                <span class="s0">new </span><span class="s1">String</span><span class="s2">[]{</span>
+                        <span class="s3">&quot;Transaction ID&quot;</span><span class="s2">,</span>
+                        <span class="s3">&quot;Account ID&quot;</span><span class="s2">,</span>
+                        <span class="s3">&quot;Type&quot;</span><span class="s2">,</span>
+                        <span class="s3">&quot;Amount&quot;</span><span class="s2">,</span>
+                        <span class="s3">&quot;Balance After&quot;</span><span class="s2">,</span>
+                        <span class="s3">&quot;Transaction Date&quot;</span><span class="s2">,</span>
+                        <span class="s3">&quot;Remarks&quot;</span>
+                <span class="s2">}, </span><span class="s4">0</span><span class="s2">);</span>
+
+        <span class="s1">table </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTable</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">);</span>
+        <span class="s1">JScrollPane scrollPane </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JScrollPane</span><span class="s2">(</span><span class="s1">table</span><span class="s2">);</span>
+
+        <span class="s1">add</span><span class="s2">(</span><span class="s1">scrollPane</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">CENTER</span><span class="s2">);</span>
+
+        <span class="s5">// ===================== BUTTON ACTIONS =====================</span>
+        <span class="s1">viewBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; loadStatement</span><span class="s2">());</span>
+        <span class="s1">clearBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; clearForm</span><span class="s2">());</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">loadStatement</span><span class="s2">() {</span>
+
+        <span class="s1">String accountIdText </span><span class="s2">= </span><span class="s1">accountIdField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">();</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">accountIdText</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                    <span class="s3">&quot;Please enter Account ID.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s0">int </span><span class="s1">accountId</span><span class="s2">;</span>
+
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">accountId </span><span class="s2">= </span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">accountIdText</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">NumberFormatException e</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                    <span class="s3">&quot;Account ID must be numeric.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Transaction</span><span class="s2">&gt; </span><span class="s1">transactions </span><span class="s2">=</span>
+                <span class="s1">transactionDAO</span><span class="s2">.</span><span class="s1">getTransactionHistory</span><span class="s2">(</span><span class="s1">accountId</span><span class="s2">);</span>
+
+        <span class="s1">tableModel</span><span class="s2">.</span><span class="s1">setRowCount</span><span class="s2">(</span><span class="s4">0</span><span class="s2">);</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">transactions</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                    <span class="s3">&quot;No transactions found for this account.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s0">for </span><span class="s2">(</span><span class="s1">Transaction t </span><span class="s2">: </span><span class="s1">transactions</span><span class="s2">) {</span>
+
+            <span class="s1">tableModel</span><span class="s2">.</span><span class="s1">addRow</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Object</span><span class="s2">[]{</span>
+                    <span class="s1">t</span><span class="s2">.</span><span class="s1">getTransactionId</span><span class="s2">(),</span>
+                    <span class="s1">t</span><span class="s2">.</span><span class="s1">getAccountId</span><span class="s2">(),</span>
+                    <span class="s1">t</span><span class="s2">.</span><span class="s1">getTransactionType</span><span class="s2">(),</span>
+                    <span class="s1">t</span><span class="s2">.</span><span class="s1">getAmount</span><span class="s2">(),</span>
+                    <span class="s1">t</span><span class="s2">.</span><span class="s1">getBalanceAfter</span><span class="s2">(),</span>
+                    <span class="s1">t</span><span class="s2">.</span><span class="s1">getTransactionDate</span><span class="s2">(),</span>
+                    <span class="s1">t</span><span class="s2">.</span><span class="s1">getRemarks</span><span class="s2">()</span>
+            <span class="s2">});</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">clearForm</span><span class="s2">() {</span>
+
+        <span class="s1">accountIdField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s3">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">tableModel</span><span class="s2">.</span><span class="s1">setRowCount</span><span class="s2">(</span><span class="s4">0</span><span class="s2">);</span>
+        <span class="s1">table</span><span class="s2">.</span><span class="s1">clearSelection</span><span class="s2">();</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>

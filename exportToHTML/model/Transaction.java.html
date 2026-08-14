@@ -1,0 +1,64 @@
+<html>
+<head>
+<title>Transaction.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+Transaction.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">model</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">math</span><span class="s2">.</span><span class="s1">BigDecimal</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">Timestamp</span><span class="s2">;</span>
+
+<span class="s0">public class </span><span class="s1">Transaction </span><span class="s2">{</span>
+    <span class="s0">private int </span><span class="s1">transactionId</span><span class="s2">;</span>
+    <span class="s0">private int </span><span class="s1">accountId</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String transactionType</span><span class="s2">; </span><span class="s3">// DEPOSIT, WITHDRAW, TRANSFER_IN, TRANSFER_OUT</span>
+    <span class="s0">private </span><span class="s1">BigDecimal amount</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">BigDecimal balanceAfter</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">Timestamp transactionDate</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String remarks</span><span class="s2">;</span>
+
+    <span class="s0">public </span><span class="s1">Transaction</span><span class="s2">() {}</span>
+
+    <span class="s0">public </span><span class="s1">Transaction</span><span class="s2">(</span><span class="s0">int </span><span class="s1">accountId</span><span class="s2">, </span><span class="s1">String transactionType</span><span class="s2">, </span><span class="s1">BigDecimal amount</span><span class="s2">, </span><span class="s1">BigDecimal balanceAfter</span><span class="s2">, </span><span class="s1">String remarks</span><span class="s2">) {</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">accountId </span><span class="s2">= </span><span class="s1">accountId</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">transactionType </span><span class="s2">= </span><span class="s1">transactionType</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">amount </span><span class="s2">= </span><span class="s1">amount</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">balanceAfter </span><span class="s2">= </span><span class="s1">balanceAfter</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">remarks </span><span class="s2">= </span><span class="s1">remarks</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s0">public int </span><span class="s1">getTransactionId</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">transactionId</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setTransactionId</span><span class="s2">(</span><span class="s0">int </span><span class="s1">transactionId</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">transactionId </span><span class="s2">= </span><span class="s1">transactionId</span><span class="s2">; }</span>
+
+    <span class="s0">public int </span><span class="s1">getAccountId</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">accountId</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setAccountId</span><span class="s2">(</span><span class="s0">int </span><span class="s1">accountId</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">accountId </span><span class="s2">= </span><span class="s1">accountId</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">String getTransactionType</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">transactionType</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setTransactionType</span><span class="s2">(</span><span class="s1">String transactionType</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">transactionType </span><span class="s2">= </span><span class="s1">transactionType</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">BigDecimal getAmount</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">amount</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setAmount</span><span class="s2">(</span><span class="s1">BigDecimal amount</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">amount </span><span class="s2">= </span><span class="s1">amount</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">BigDecimal getBalanceAfter</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">balanceAfter</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setBalanceAfter</span><span class="s2">(</span><span class="s1">BigDecimal balanceAfter</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">balanceAfter </span><span class="s2">= </span><span class="s1">balanceAfter</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">Timestamp getTransactionDate</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">transactionDate</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setTransactionDate</span><span class="s2">(</span><span class="s1">Timestamp transactionDate</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">transactionDate </span><span class="s2">= </span><span class="s1">transactionDate</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">String getRemarks</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">remarks</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setRemarks</span><span class="s2">(</span><span class="s1">String remarks</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">remarks </span><span class="s2">= </span><span class="s1">remarks</span><span class="s2">; }</span>
+<span class="s2">}</span></pre>
+</body>
+</html>

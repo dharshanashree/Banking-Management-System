@@ -1,0 +1,238 @@
+<html>
+<head>
+<title>CustomerFormFrame.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #2aacb8;}
+.s4 { color: #7a7e85;}
+.s5 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+CustomerFormFrame.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">ui</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">dao</span><span class="s2">.</span><span class="s1">CustomerDAO</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">model</span><span class="s2">.</span><span class="s1">Customer</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.</span><span class="s1">table</span><span class="s2">.</span><span class="s1">DefaultTableModel</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">time</span><span class="s2">.</span><span class="s1">LocalDate</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">;</span>
+
+<span class="s0">public class </span><span class="s1">CustomerFormFrame </span><span class="s0">extends </span><span class="s1">JFrame </span><span class="s2">{</span>
+
+    <span class="s0">private </span><span class="s1">JTextField nameField</span><span class="s2">, </span><span class="s1">addressField</span><span class="s2">, </span><span class="s1">phoneField</span><span class="s2">, </span><span class="s1">emailField</span><span class="s2">, </span><span class="s1">dobField</span><span class="s2">, </span><span class="s1">searchField</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">JTable table</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">DefaultTableModel tableModel</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">CustomerDAO customerDAO </span><span class="s2">= </span><span class="s0">new </span><span class="s1">CustomerDAO</span><span class="s2">();</span>
+    <span class="s0">private int </span><span class="s1">selectedCustomerId </span><span class="s2">= -</span><span class="s3">1</span><span class="s2">; </span><span class="s4">// -1 means no row selected</span>
+
+    <span class="s0">public </span><span class="s1">CustomerFormFrame</span><span class="s2">() {</span>
+        <span class="s1">setTitle</span><span class="s2">(</span><span class="s5">&quot;Manage Customers&quot;</span><span class="s2">);</span>
+        <span class="s1">setSize</span><span class="s2">(</span><span class="s3">750</span><span class="s2">, </span><span class="s3">500</span><span class="s2">);</span>
+        <span class="s1">setLocationRelativeTo</span><span class="s2">(</span><span class="s0">null</span><span class="s2">);</span>
+        <span class="s1">setDefaultCloseOperation</span><span class="s2">(</span><span class="s1">JFrame</span><span class="s2">.</span><span class="s1">DISPOSE_ON_CLOSE</span><span class="s2">);</span>
+        <span class="s1">setLayout</span><span class="s2">(</span><span class="s0">new </span><span class="s1">BorderLayout</span><span class="s2">(</span><span class="s3">10</span><span class="s2">, </span><span class="s3">10</span><span class="s2">));</span>
+
+        <span class="s4">// ---- FORM PANEL (top) ----</span>
+        <span class="s1">JPanel formPanel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">GridLayout</span><span class="s2">(</span><span class="s3">2</span><span class="s2">, </span><span class="s3">5</span><span class="s2">, </span><span class="s3">5</span><span class="s2">, </span><span class="s3">5</span><span class="s2">));</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">setBorder</span><span class="s2">(</span><span class="s1">BorderFactory</span><span class="s2">.</span><span class="s1">createTitledBorder</span><span class="s2">(</span><span class="s5">&quot;Customer Details&quot;</span><span class="s2">));</span>
+
+        <span class="s1">nameField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">addressField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">phoneField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">emailField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">dobField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(); </span><span class="s4">// format: yyyy-MM-dd</span>
+
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s5">&quot;Name:&quot;</span><span class="s2">));</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s5">&quot;Address:&quot;</span><span class="s2">));</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s5">&quot;Phone:&quot;</span><span class="s2">));</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s5">&quot;Email:&quot;</span><span class="s2">));</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s5">&quot;DOB (yyyy-MM-dd):&quot;</span><span class="s2">));</span>
+
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">nameField</span><span class="s2">);</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">addressField</span><span class="s2">);</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">phoneField</span><span class="s2">);</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">emailField</span><span class="s2">);</span>
+        <span class="s1">formPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">dobField</span><span class="s2">);</span>
+
+        <span class="s4">// ---- BUTTON PANEL ----</span>
+        <span class="s1">JPanel buttonPanel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">FlowLayout</span><span class="s2">());</span>
+        <span class="s1">JButton addBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s5">&quot;Add&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton updateBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s5">&quot;Update&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton deleteBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s5">&quot;Delete&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton clearBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s5">&quot;Clear&quot;</span><span class="s2">);</span>
+
+        <span class="s1">buttonPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">addBtn</span><span class="s2">);</span>
+        <span class="s1">buttonPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">updateBtn</span><span class="s2">);</span>
+        <span class="s1">buttonPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">deleteBtn</span><span class="s2">);</span>
+        <span class="s1">buttonPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">clearBtn</span><span class="s2">);</span>
+
+        <span class="s4">// ---- SEARCH PANEL ----</span>
+        <span class="s1">JPanel searchPanel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">FlowLayout</span><span class="s2">());</span>
+        <span class="s1">searchField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(</span><span class="s3">15</span><span class="s2">);</span>
+        <span class="s1">JButton searchBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s5">&quot;Search by Name&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton refreshBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s5">&quot;Refresh / Show All&quot;</span><span class="s2">);</span>
+        <span class="s1">searchPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s5">&quot;Search:&quot;</span><span class="s2">));</span>
+        <span class="s1">searchPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">searchField</span><span class="s2">);</span>
+        <span class="s1">searchPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">searchBtn</span><span class="s2">);</span>
+        <span class="s1">searchPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">refreshBtn</span><span class="s2">);</span>
+
+        <span class="s1">JPanel topPanel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">BorderLayout</span><span class="s2">());</span>
+        <span class="s1">topPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">formPanel</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">NORTH</span><span class="s2">);</span>
+        <span class="s1">topPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">buttonPanel</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">CENTER</span><span class="s2">);</span>
+        <span class="s1">topPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">searchPanel</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">SOUTH</span><span class="s2">);</span>
+        <span class="s1">add</span><span class="s2">(</span><span class="s1">topPanel</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">NORTH</span><span class="s2">);</span>
+
+        <span class="s4">// ---- TABLE (center) ----</span>
+        <span class="s1">tableModel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">DefaultTableModel</span><span class="s2">(</span>
+                <span class="s0">new </span><span class="s1">String</span><span class="s2">[]{</span><span class="s5">&quot;ID&quot;</span><span class="s2">, </span><span class="s5">&quot;Name&quot;</span><span class="s2">, </span><span class="s5">&quot;Address&quot;</span><span class="s2">, </span><span class="s5">&quot;Phone&quot;</span><span class="s2">, </span><span class="s5">&quot;Email&quot;</span><span class="s2">, </span><span class="s5">&quot;DOB&quot;</span><span class="s2">}, </span><span class="s3">0</span><span class="s2">);</span>
+        <span class="s1">table </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTable</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">);</span>
+        <span class="s1">JScrollPane scrollPane </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JScrollPane</span><span class="s2">(</span><span class="s1">table</span><span class="s2">);</span>
+        <span class="s1">add</span><span class="s2">(</span><span class="s1">scrollPane</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">CENTER</span><span class="s2">);</span>
+
+        <span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">getAllCustomers</span><span class="s2">());</span>
+
+        <span class="s4">// ---- BUTTON ACTIONS ----</span>
+        <span class="s1">addBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; addCustomer</span><span class="s2">());</span>
+        <span class="s1">updateBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; updateCustomer</span><span class="s2">());</span>
+        <span class="s1">deleteBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; deleteCustomer</span><span class="s2">());</span>
+        <span class="s1">clearBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; clearForm</span><span class="s2">());</span>
+        <span class="s1">searchBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; searchCustomer</span><span class="s2">());</span>
+        <span class="s1">refreshBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; </span><span class="s2">{</span>
+            <span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">getAllCustomers</span><span class="s2">());</span>
+            <span class="s1">clearForm</span><span class="s2">();</span>
+        <span class="s2">});</span>
+
+        <span class="s4">// ---- TABLE ROW CLICK -&gt; FILL FORM ----</span>
+        <span class="s1">table</span><span class="s2">.</span><span class="s1">getSelectionModel</span><span class="s2">().</span><span class="s1">addListSelectionListener</span><span class="s2">(</span><span class="s1">e -&gt; </span><span class="s2">{</span>
+            <span class="s0">int </span><span class="s1">row </span><span class="s2">= </span><span class="s1">table</span><span class="s2">.</span><span class="s1">getSelectedRow</span><span class="s2">();</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">row </span><span class="s2">&gt;= </span><span class="s3">0</span><span class="s2">) {</span>
+                <span class="s1">selectedCustomerId </span><span class="s2">= (</span><span class="s0">int</span><span class="s2">) </span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s3">0</span><span class="s2">);</span>
+                <span class="s1">nameField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s3">1</span><span class="s2">).</span><span class="s1">toString</span><span class="s2">());</span>
+                <span class="s1">addressField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s3">2</span><span class="s2">).</span><span class="s1">toString</span><span class="s2">());</span>
+                <span class="s1">phoneField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s3">3</span><span class="s2">).</span><span class="s1">toString</span><span class="s2">());</span>
+                <span class="s1">emailField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s3">4</span><span class="s2">).</span><span class="s1">toString</span><span class="s2">());</span>
+                <span class="s1">dobField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s3">5</span><span class="s2">).</span><span class="s1">toString</span><span class="s2">());</span>
+            <span class="s2">}</span>
+        <span class="s2">});</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Customer</span><span class="s2">&gt; </span><span class="s1">customers</span><span class="s2">) {</span>
+        <span class="s1">tableModel</span><span class="s2">.</span><span class="s1">setRowCount</span><span class="s2">(</span><span class="s3">0</span><span class="s2">); </span><span class="s4">// clear existing rows</span>
+        <span class="s0">for </span><span class="s2">(</span><span class="s1">Customer c </span><span class="s2">: </span><span class="s1">customers</span><span class="s2">) {</span>
+            <span class="s1">tableModel</span><span class="s2">.</span><span class="s1">addRow</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Object</span><span class="s2">[]{</span>
+                    <span class="s1">c</span><span class="s2">.</span><span class="s1">getCustomerId</span><span class="s2">(), </span><span class="s1">c</span><span class="s2">.</span><span class="s1">getName</span><span class="s2">(), </span><span class="s1">c</span><span class="s2">.</span><span class="s1">getAddress</span><span class="s2">(),</span>
+                    <span class="s1">c</span><span class="s2">.</span><span class="s1">getPhone</span><span class="s2">(), </span><span class="s1">c</span><span class="s2">.</span><span class="s1">getEmail</span><span class="s2">(), </span><span class="s1">c</span><span class="s2">.</span><span class="s1">getDob</span><span class="s2">()</span>
+            <span class="s2">});</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private boolean </span><span class="s1">validateFields</span><span class="s2">() {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">nameField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">().</span><span class="s1">isEmpty</span><span class="s2">() || </span><span class="s1">phoneField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">().</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Name and Phone are required.&quot;</span><span class="s2">);</span>
+            <span class="s0">return false</span><span class="s2">;</span>
+        <span class="s2">}</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">LocalDate</span><span class="s2">.</span><span class="s1">parse</span><span class="s2">(</span><span class="s1">dobField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">Exception e</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;DOB must be in yyyy-MM-dd format.&quot;</span><span class="s2">);</span>
+            <span class="s0">return false</span><span class="s2">;</span>
+        <span class="s2">}</span>
+        <span class="s0">return true</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">addCustomer</span><span class="s2">() {</span>
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">validateFields</span><span class="s2">()) </span><span class="s0">return</span><span class="s2">;</span>
+
+        <span class="s1">Customer c </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Customer</span><span class="s2">();</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setName</span><span class="s2">(</span><span class="s1">nameField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setAddress</span><span class="s2">(</span><span class="s1">addressField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setPhone</span><span class="s2">(</span><span class="s1">phoneField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setEmail</span><span class="s2">(</span><span class="s1">emailField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setDob</span><span class="s2">(</span><span class="s1">LocalDate</span><span class="s2">.</span><span class="s1">parse</span><span class="s2">(</span><span class="s1">dobField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">()));</span>
+
+        <span class="s0">boolean </span><span class="s1">success </span><span class="s2">= </span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">addCustomer</span><span class="s2">(</span><span class="s1">c</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">success</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Customer added successfully.&quot;</span><span class="s2">);</span>
+            <span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">getAllCustomers</span><span class="s2">());</span>
+            <span class="s1">clearForm</span><span class="s2">();</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Failed to add customer.&quot;</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">updateCustomer</span><span class="s2">() {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">selectedCustomerId </span><span class="s2">== -</span><span class="s3">1</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Select a customer from the table first.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">validateFields</span><span class="s2">()) </span><span class="s0">return</span><span class="s2">;</span>
+
+        <span class="s1">Customer c </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Customer</span><span class="s2">();</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setCustomerId</span><span class="s2">(</span><span class="s1">selectedCustomerId</span><span class="s2">);</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setName</span><span class="s2">(</span><span class="s1">nameField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setAddress</span><span class="s2">(</span><span class="s1">addressField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setPhone</span><span class="s2">(</span><span class="s1">phoneField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setEmail</span><span class="s2">(</span><span class="s1">emailField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+        <span class="s1">c</span><span class="s2">.</span><span class="s1">setDob</span><span class="s2">(</span><span class="s1">LocalDate</span><span class="s2">.</span><span class="s1">parse</span><span class="s2">(</span><span class="s1">dobField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">()));</span>
+
+        <span class="s0">boolean </span><span class="s1">success </span><span class="s2">= </span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">updateCustomer</span><span class="s2">(</span><span class="s1">c</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">success</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Customer updated successfully.&quot;</span><span class="s2">);</span>
+            <span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">getAllCustomers</span><span class="s2">());</span>
+            <span class="s1">clearForm</span><span class="s2">();</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Failed to update customer.&quot;</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">deleteCustomer</span><span class="s2">() {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">selectedCustomerId </span><span class="s2">== -</span><span class="s3">1</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Select a customer from the table first.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+        <span class="s0">int </span><span class="s1">confirm </span><span class="s2">= </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showConfirmDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Delete this customer?&quot;</span><span class="s2">, </span><span class="s5">&quot;Confirm&quot;</span><span class="s2">,</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_NO_OPTION</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">confirm </span><span class="s2">== </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_OPTION</span><span class="s2">) {</span>
+            <span class="s0">boolean </span><span class="s1">success </span><span class="s2">= </span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">deleteCustomer</span><span class="s2">(</span><span class="s1">selectedCustomerId</span><span class="s2">);</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">success</span><span class="s2">) {</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Customer deleted.&quot;</span><span class="s2">);</span>
+                <span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">getAllCustomers</span><span class="s2">());</span>
+                <span class="s1">clearForm</span><span class="s2">();</span>
+            <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s5">&quot;Failed to delete. (Check if account exists for this customer)&quot;</span><span class="s2">);</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">searchCustomer</span><span class="s2">() {</span>
+        <span class="s1">String name </span><span class="s2">= </span><span class="s1">searchField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">name</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">getAllCustomers</span><span class="s2">());</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">loadTableData</span><span class="s2">(</span><span class="s1">customerDAO</span><span class="s2">.</span><span class="s1">searchByName</span><span class="s2">(</span><span class="s1">name</span><span class="s2">));</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">clearForm</span><span class="s2">() {</span>
+        <span class="s1">nameField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s5">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">addressField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s5">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">phoneField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s5">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">emailField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s5">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">dobField</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s5">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">selectedCustomerId </span><span class="s2">= -</span><span class="s3">1</span><span class="s2">;</span>
+        <span class="s1">table</span><span class="s2">.</span><span class="s1">clearSelection</span><span class="s2">();</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>
